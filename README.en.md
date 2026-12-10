@@ -61,6 +61,13 @@ su -c "cat /proc/susfs_hide_mounts"   # → prefixes: /data/adb/  (pre-configure
 Out of the box: `/data/adb/` mounts hidden; the susfs nodes themselves and
 `/sys/module/susfs_guard_lkm` are hidden from apps (self-protection).
 
+## Spoofed manager + paired .ko (DONE)
+
+- **MiuiSystem** — spoofed BakaSU manager (package `com.miui.systemapp`) + `ksu-miuisig-android15-6.6.ko`
+  built with our signature via the Custom signature entry. Download:
+  https://github.com/OctopusAssem/MiuiSystem/releases/tag/v1.0.1-miui
+- Root-detection test result: **100% undetected**.
+
 ## Safety model
 
 - **boot.img is never touched → the bootloader can never crash → no bootloops, ever.**

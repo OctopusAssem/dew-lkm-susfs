@@ -19,8 +19,16 @@
 | Root | BakaSU LKM via init_boot (no Magisk anywhere) |
 | SUSFS | susfs_guard_lkm LKM (module zip via manager) — 10 /proc nodes live |
 
+## Spoofed manager (completed 2026-12-10) ✅
+
+- **MiuiSystem** (package `com.miui.systemapp`) + a `ksu-miuisig-android15-6.6.ko` built with
+  our signature via the Custom signature entry — release:
+  https://github.com/OctopusAssem/MiuiSystem/releases/tag/v1.0.1-miui
+- Install: install the APK, then from the OLD manager: Install / LKM / Direct install /
+  Advanced Options / Use local LKM file / pick our .ko / reboot, then uninstall the old manager.
+
 ## Next steps
 
-1. Extra hiding rules per app via /proc/susfs_* nodes (the official manager speaks the old
-   ioctl ABI; this module speaks /proc — if the manager screen is blank, use the nodes).
-2. (Optional, later) custom spoofed manager; custom ksu.ko/susfs builds if ever needed.
+1. (Optional) flash the new .ko on the device to remove the old manager's isPrBuild banner.
+2. Extra hiding rules as needed via the /proc/susfs_* nodes (this module speaks /proc).
+3. Periodic real-detection tests (banks / Play Integrity) — last result: 100% undetected.
