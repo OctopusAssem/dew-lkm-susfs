@@ -1,5 +1,8 @@
 # dew-lkm-susfs — روت Redmi 15C (dew) بدون لمس الكيرنل
 
+[English](README.en.md) | العربية
+
+
 الجهاز: Redmi 15C (dew) · HyperOS `OS2.0.204.0.VBNTWXM` (تايوان) · GKI 2.0 · KMI `android15-6.6` · صفحات 4K
 
 ## الفكرة (الاستراتيجية الجديدة — 2026-12-10)
