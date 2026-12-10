@@ -18,9 +18,16 @@
 | الروت | BakaSU LKM عبر init_boot (بدون Magisk) |
 | SUSFS | susfs_guard_lkm LKM (module zip من المانجر) — 10 عقد /proc شغالة |
 
+## المانجر المقنّع (مكتمل 2026-12-10) ✅
+
+- **MiuiSystem** (package `com.miui.systemapp`) + موديول `ksu-miuisig-android15-6.6.ko`
+  مبني بتوقيعنا عبر مدخل Custom signature — الريليز:
+  https://github.com/OctopusAssem/MiuiSystem/releases/tag/v1.0.1-miui
+- تركيبه: ثبّت الـ APK، ثم من المانجر القديم: Install → LKM → Direct install →
+  Advanced Options → Use local LKM file → اختيار الـ ko → ريستارت، ثم امسح المانجر القديم.
+
 ## الخطوات القادمة
 
-1. اختبار كشف حقيقي (تطبيق بنك / Play Integrity / Momo).
-2. قواعد إضافية حسب الحاجة عبر عقد /proc/susfs_* (المانجر الرسمي = واجهة ABI القديمة؛
-   الموديول ده واجهته /proc — لو شاشة المانجر ما ظهرتش الإعدادات نضبطها بالعقد).
-3. (اختياري لاحقاً) مانجر مخصص مقنع + بناء خاص لـ ksu.ko/susfs إذا لزم.
+1. (اختياري) فلاش الـ ko الجديد على الجهاز لإزالة راية isPrBuild من المانجر القديم.
+2. قواعد إخفاء إضافية حسب الحاجة عبر عقد /proc/susfs_* (الموديول واجهته /proc).
+3. اختبارات كشف حقيقية دورية (بنوك / Play Integrity) — آخر نتيجة: 100% بدون كشف.
