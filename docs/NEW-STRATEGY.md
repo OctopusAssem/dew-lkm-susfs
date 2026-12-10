@@ -1,37 +1,43 @@
-# الاستراتيجية الجديدة: LKM + SUSFS فوق init_boot
+# الاستراتيجية النهائية: SUSFS كموديول LKM فوق الكيرنل الاستوك
 
-## المبدأ
+## الحقيقة التقنية المثبتة (مسح 2026-12-10)
 
-عائلة SukiSU/BakaSU تدعم تشغيل KernelSU **كموديول LKM** (Loadable Kernel Module):
-بدل تعديل الكيرنل نفسه، يُبنى `ksu.ko` ويُحمّل وقت الإقلاع من الرامديسك. الموديول يحمل
-داخل **SUSFS** (أدوات الإخفاء) التي تعمل عبر hooks تُبنى داخل الموديول نفسه —
-لذلك لا نحتاج استبدال الكيرنل ولا نلمس `boot.img` إطلاقاً.
+1. **جوهر SUSFS = كود جوه الكيرنل** (`fs/susfs.c` + تعديلات fs/stat.c, fs/namei.c... من simonpunk/susfs4ksu).
+   - ريبو BakaSU (`Baka-SU/BakaSU`, انتقل من ReSukiSU) في Kconfig فيه `CONFIG_KSU_SUSFS` لكن الـ Kbuild
+     يفشل عمداً لو الكيرنل الهدف مفيهوش `fs/susfs.c`: `$(error You should integrate susfs in your kernel.)`
+2. **بناء LKM الرسمي (BakaSU وSukiSU-Nova الاثنين) بدون SUSFS**:
+   - BakaSU: `ddk-lkm.yml` — `CONFIG_KSU=m CONFIG_KSU_MULTI_MANAGER_SUPPORT=y CONFIG_KSU_TRACEPOINT_HOOK=y`
+   - SukiSU-Nova: `ddk-lkm.yml` — `CONFIG_KSU=m CONFIG_KPM=y`
+   - وده بالضبط سبب إن موديول الروت الحالي على الجهاز (init_boot2.img) مفيهوش susfs.
+3. **المانجر الرسمي بيقبل ملف .ko مخصوص** (`LkmSelection.LkmUri` — Install → LKM → Select file) — مفيد لو احتجنا نبني ksu.ko بنفسنا.
 
-> أول مثال عملي على هذا الجهاز: `init_boot2.img` الذي أنتجه المانجر الرسمي
-> (patch لـ init_boot + موديول KSU بدون SUSFS) — اشتغل من أول فلاشة والجهاز قام عادي.
+## الحل المطبق: susfs4ksu-for-lkm (susfs_guard_lkm)
 
-## أهداف المرحلة
+ريبو **`inforcqb/susfs4ksu-for-lkm`** = نقل (port) كامل لـ susfs4ksu **كموديول LKM** شغال
+**فوق كيرنل استوك بدون إعادة كومبايل**، بـ:
+- inline hooks عبر `patch_memory` (من SukiSU-Ultra) + حل الرموز عبر **KallRecon** (kallsyms بدون رموز مصدّرة)
+- ريليزات جاهزة لكل KMI — **`susfs_guard_lkm-android15-6.6.ko`** (4.9MB، آخر إصدار v2.4.0-r7)
+- **موديول KernelSU جاهز للفلاش**: `susfs_guard_lkm-module-<tag>-arm64.zip` — يُفلاش من المانجر،
+  يقرأ `/proc/sys/kernel/osrelease` ويحمل الـ `.ko` المناسب عند post-fs-data (أو early_load)،
+  ويتخطى الحمل لو susfs موجود أصلاً، ويُلغي بنقل الموديول من المانجر = **صفر خطر**.
+- واجهة التحكم = عقد `/proc/susfs_*` (القواعد sus_path/sus_mount/sus_kstat... تنزل من خلالها).
 
-1. **ksu.ko بعلم SUSFS** لميز `android15-6.6` (صفحات 4K) مطابق لكيرنل الجهاز الجاري:
-   `6.6.89-android15-8-g5a0ffb447c1d-ab13771415-4k` (بناء Google kleaf `ab13771415`).
-2. **حقنه في init_boot** — إما عبر المانجر الرسمي (لو يدعم موديول مخصص) أو repack يدوي للرامديسك.
-3. **مانجر مخصوص مُقنّع**: اسم/أيقونة من اختيار المستخدم، يشوف حالة الموديول وSUSFS —
-   نفس وصفة المانجر المخفي في مشروع رزّاماري (ReSukiSU).
+## خطة التجربة على الجهاز (صفر مخاطر)
 
-## خطة التنفيذ
+| # | خطوة | فشلها يعني |
+|---|------|-----------|
+| 1 | نزّل `susfs_guard_lkm-module-v2.4.0-r7-arm64.zip` من الريليز | — |
+| 2 | مانجر BakaSU → Modules → Install from storage → اختر الزيب | — |
+| 3 | إعادة تشغيل | — |
+| 4 | فحص: `su -c "dmesg | grep -i susfs"` + `ls /proc/susfs_*` + شاشة SUSFS في المانجر | لو الـ insmod فشل (عدم تطابق ABI/صفحات) = الجهاز يقلع عادي بدون روت فقط؛ امسح الموديول وانتهى |
+| 5 | لو شغال: نضبط قواعد الإخفاء (sus_path لـ /data/adb، mounts، uname spoof...) | — |
+| 6 | لو شاشة SUSFS في المانجر ما اشتغلتش: التحكم عبر `/proc/susfs_*` مباشرة | — |
 
-| # | خطوة | تفاصيل |
-|---|------|--------|
-| 1 | مسح ريبو BakaSU/SukiSU | إيجاد workflow بناء LKM + علم SUSFS + خيارات الميز المدعومة |
-| 2 | بناء خاص بنا | CI في هذا الريبو يبني `ksu.ko` (SUSFS) لـ android15-6.6 / 4K |
-| 3 | حقن | patch init_boot بالموديول الجديد (نحتفظ دائماً بـ `init_boot2.img` الشغال) |
-| 4 | مانجر مقنع | تبنٍ لوصفة المانجر المخفي + إضافة بادج/صفحة حالة SUSFS |
-| 5 | تجربة | فلاش init_boot الجديد → التحقق: روت + SUSFS (grep في kallsyms + المانجر) |
-| 6 | توثيق | تحديث STATUS.md ونتائج التجربة هنا |
+## بناء خاص بنا (احتياطي — لاحقاً عند الحاجة)
 
-## نقاط تقنية مسجلة
+- ksu.ko خاص = نفس وصفة `ddk-lkm.yml` الرسمية داخل حاوية `ghcr.io/ylarod/ddk-min:android15-6.6-20260828`
+  (هناك تعلمنا درس: علامات الـ choice ما توصلش للـ preprocessor عبر أمر make — انظر run فاشل 48520545004:
+  `#error Unsupported hook type` في preinit/init — يلزم حلها بكتابة .config أو KCFLAGS).
+- susfs LKM خاص = ممكن نبني من سورس susfs4ksu-for-lkm نفسه (ريبو مفتوح GPL-2.0).
 
-- عدم تطابق ABI/رموز الكيرنل = الموديول لا يُحمّل فقط — **لا bootloop** (ميزة أمنية جوهرية للمسار).
-- فحص SUSFS على الجهاز: `su -c "grep -c susfs /proc/kallsyms"` (الآن = 0) + بادج المانجر.
-- ملفات الاستوك المرجعية: فيرموير تايوان `dew_tw_global_images_OS2.0.204.0.VBNTWXM_15.0` فقط.
-- ممنوع نهائياً: OTA، ملفات الجلوبال 217، فلاش boot.img.
+> القرار: **نبدأ بالموديول الجاهز** — أسرع طريق لروت + SUSFS كامل على كيرنل الاستوك.
