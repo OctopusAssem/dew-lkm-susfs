@@ -32,3 +32,15 @@
 1. (Optional) flash the new .ko on the device to remove the old manager's isPrBuild banner.
 2. Extra hiding rules as needed via the /proc/susfs_* nodes (this module speaks /proc).
 3. Periodic real-detection tests (banks / Play Integrity) — last result: 100% undetected.
+## 🔒 FINAL CLOSURE — project completed successfully (2026-12-10)
+
+Every phase ✅: init_boot root · SUSFS LKM on the stock kernel · the spoofed **MiuiSystem** manager ·
+our-signed `ksu.ko` (Custom entry) · public release · XDA announcement.
+Root-detection result: **100% undetected**. Stock kernel never touched — **zero bootloops from day one to the last**.
+
+### Credits & thanks
+- The **BakaSU** team — manager + LKM module.
+- **simonpunk** — susfs4ksu (the SUSFS root).
+- **inforcqb** — susfs4ksu-for-lkm (SUSFS as an LKM — the key to stock-kernel success).
+- The dew community: **PTX64** (device tree) · **kmoell** (OrangeFox) · **linastorvaldz** (recovery tree).
+- **BrowserCode Agent** — analysis, CI builds, docs, release and XDA posting, from the first line to the last release.
