@@ -1,0 +1,44 @@
+name: Build BakaSU ksu.ko with SUSFS (android15-6.6, arm64)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/ylarod/ddk-min:android15-6.6-20260828
+      options: --privileged
+    steps:
+      - name: Checkout BakaSU source
+        uses: actions/checkout@v7
+        with:
+          repository: Baka-SU/BakaSU
+          ref: main
+
+      - name: Add safe directory
+        run: git config --global --add safe.directory '*'
+
+      - name: Build kernelsu.ko (SUSFS inline hook)
+        run: |
+          cd kernel
+          CONFIG_KSU=m CONFIG_KSU_SUSFS=y CONFIG_KSU_TRACEPOINT_HOOK=n CONFIG_KSU_MANUAL_HOOK=n CONFIG_KSU_MULTI_MANAGER_SUPPORT=y CC=clang make
+          OUT=/github/workspace/out
+          mkdir -p "$OUT"
+          cp kernelsu.ko "$OUT/ksu-susfs_android15-6.6_arm64.ko"
+          llvm-strip -d "$OUT/ksu-susfs_android15-6.6_arm64.ko" || true
+          ls -la "$OUT"
+
+      - name: Verify SUSFS symbols inside the module
+        run: |
+          K=/github/workspace/out/ksu-susfs_android15-6.6_arm64.ko
+          echo "--- susfs symbol count:"
+          grep -c susfs "$K" || true
+          echo "--- sample:"
+          grep -aoE "susfs_[a-z_]+" "$K" | sort -u | head -20
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ksu-susfs-android15-6.6-arm64
+          path: /github/workspace/out/ksu-susfs_android15-6.6_arm64.ko
