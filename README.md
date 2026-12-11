@@ -98,3 +98,18 @@
 - ممنوع ملفات جلوبال 217 على هذا الجهاز — استوك تايوان 204 فقط.
 - شحن ≥ 30%، وممنوع فصل الكيبل أثناء الفلاش (استنى 30 ثانية).
 - الرجوع الآمن: `fastboot flash init_boot init_boot.img` (الاستوك) — الكيرنل لم يُلمس أبداً.
+
+## ⚡ الطريق السريع (جاهز من الريليز) — ملف واحد خالص
+
+النسخة النهائية المعدّلة من init_boot مرفوعة جاهزة في [ريليز v1.0.1-miui](https://github.com/OctopusAssem/MiuiSystem/releases/tag/v1.0.1-miui):
+**`init_boot2-miuisig-device-verified.img`** — دامب حقيقي من جهاز يعمل بالطريقة الكاملة (مدقق بايت-بايت: داخله ksuinit + موديول `ksu-miuisig-android15-6.6.ko` الرسمي + init الاستوك سليم).
+
+### عشان جهاز جديد أو مفرومت — 3 خطوات خالص:
+```
+fastboot flash init_boot init_boot2-miuisig-device-verified.img
+fastboot reboot
+```
+ثم ثبت `MiuiSystem_v1.0.1-miui_35216-arm64-v8a-release.apk` → الروت Working على طول.
+(اختياري: موديول SUSFS من Modules → reboot). **بدون OrangeFox، بدون مانجر رسمي، بدون باتش.**
+
+> الطريق الطويل بالخطوات 9 تحت = تبنيه بنفسك من الصفر لو ملفك مش موجود. الطريق السريع ده = نفس النتيجة النهائية.

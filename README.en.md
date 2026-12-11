@@ -139,3 +139,18 @@ Out of the box: `/data/adb/` mounts hidden; the susfs nodes themselves and
 - NEVER flash Global-217 package files on this device — Taiwan-204 stock only.
 - Charge ≥ 30%; never pull the cable mid-flash (wait 30s).
 - Safe rollback: `fastboot flash init_boot init_boot.img` (stock) — kernel never touched.
+
+## ⚡ FAST PATH (ready-made, from the release) — one file only
+
+The final patched init_boot is ready on the [v1.0.1-miui release](https://github.com/OctopusAssem/MiuiSystem/releases/tag/v1.0.1-miui):
+**`init_boot2-miuisig-device-verified.img`** — a real dump taken from a device running the full method (verified byte-by-byte: contains ksuinit + the official `ksu-miuisig-android15-6.6.ko` module + intact stock init).
+
+### Fresh / formatted device — just 3 steps:
+```
+fastboot flash init_boot init_boot2-miuisig-device-verified.img
+fastboot reboot
+```
+Then install `MiuiSystem_v1.0.1-miui_35216-arm64-v8a-release.apk` → root shows Working immediately.
+(Optional: SUSFS module from Modules → reboot.) **No OrangeFox, no official manager, no patching needed.**
+
+> The long 9-step method below = build it yourself from scratch if you don't have the file. This fast path = the exact same final result.
