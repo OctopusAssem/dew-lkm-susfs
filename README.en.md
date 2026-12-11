@@ -85,6 +85,10 @@ Out of the box: `/data/adb/` mounts hidden; the susfs nodes themselves and
 | [docs/NEW-STRATEGY.md](docs/NEW-STRATEGY.md) | why susfs-as-LKM, survey results (AR) / [en](docs/en/NEW-STRATEGY.md) |
 | [docs/STATUS.md](docs/STATUS.md) | live device state (AR) / [en](docs/en/STATUS.md) |
 
+## ⚡ Fast path — ready files in the [`final/`](final/) folder
+
+`final/` in this repo holds the summary (AR+EN) and all ready files: the byte-verified patched image + the manager + the module. 3 steps for a fresh device: flash `init_boot2-miuisig-device-verified.img` → reboot → install the MiuiSystem APK.
+
 ## 📋 Final execution steps — the correct, tested order
 
 ### Required files (exact names)
