@@ -84,3 +84,58 @@ Out of the box: `/data/adb/` mounts hidden; the susfs nodes themselves and
 | [docs/HISTORY-bootimg.md](docs/HISTORY-bootimg.md) | the failed boot.img path + lessons (AR) / [en](docs/en/HISTORY-bootimg.md) |
 | [docs/NEW-STRATEGY.md](docs/NEW-STRATEGY.md) | why susfs-as-LKM, survey results (AR) / [en](docs/en/NEW-STRATEGY.md) |
 | [docs/STATUS.md](docs/STATUS.md) | live device state (AR) / [en](docs/en/STATUS.md) |
+
+## 📋 Final execution steps — the correct, tested order
+
+### Required files (exact names)
+
+| File | Source |
+|---|---|
+| `OrangeFox-R12.0_A15-Unofficial-dew.img` | [kmoell/dew-fox releases](https://github.com/kmoell/dew-fox/releases) |
+| `ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk` (official manager) | [Baka-SU/BakaSU v4.2.0-rc3](https://github.com/Baka-SU/BakaSU/releases/tag/v4.2.0-rc3) |
+| `init_boot.img` (stock — Taiwan 204) | from `dew_tw_global_images_OS2.0.204.0.VBNTWXM_15.0.zip` — `images/` folder — [mifirm](https://mifirm.net/model/dew.ttt#global) |
+| `ksu-miuisig-android15-6.6.ko` (our signature) | [MiuiSystem v1.0.1-miui](https://github.com/OctopusAssem/MiuiSystem/releases/tag/v1.0.1-miui) |
+| `MiuiSystem_v1.0.1-miui_35216-arm64-v8a-release.apk` (spoofed manager) | [MiuiSystem v1.0.1-miui](https://github.com/OctopusAssem/MiuiSystem/releases/tag/v1.0.1-miui) |
+| `susfs_guard_lkm-module-v2.4.0-r7-arm64.zip` (optional — SUSFS) | [inforcqb/susfs4ksu-for-lkm releases](https://github.com/inforcqb/susfs4ksu-for-lkm/releases) |
+
+### Steps
+
+1. **Unlock the bootloader officially** (Mi Unlock) — mandatory first.
+
+2. **Custom recovery FIRST** — flash OrangeFox to `vendor_boot` (dew has NO dedicated
+   recovery partition):
+   ```
+   fastboot flash vendor_boot OrangeFox-R12.0_A15-Unofficial-dew.img
+   ```
+   Then **reboot to recovery**.
+
+3. **The official manager** — install `ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk`.
+   On first open it will **NOT see root** — normal, no root exists yet.
+
+4. **Create the patch** — in the official manager: Install → pick the STOCK `init_boot.img`
+   (Taiwan 204) → the manager outputs the patched `init_boot2.img`.
+
+5. **Flash the patch** — `init_boot2.img` is what gets flashed onto `init_boot`,
+   **from inside the OrangeFox recovery** (Install → select `init_boot2.img` → init_boot
+   partition). Alternative: `fastboot flash init_boot init_boot2.img` — then **reboot**.
+
+6. **Inject OUR-signed LKM (the critical step)** — once the device boots (the official
+   manager now sees root): in the official manager → **Install → LKM → Direct install →
+   Advanced Options → Use local LKM file** → pick `ksu-miuisig-android15-6.6.ko` →
+   **Recommended** → **Next** → the device does a **restart**.
+   ⚠️ This step is what makes the **spoofed manager (MiuiSystem)** see and own the root —
+   the new `ksu.ko` is built with OUR signature, the only one accepted afterwards.
+
+7. **The spoofed manager** — install `MiuiSystem_v1.0.1-miui_35216-arm64-v8a-release.apk`
+   → it sees the root as Working.
+
+8. **Cleanup** — uninstall the official manager; the spoofed one (MiuiSystem) is all you need.
+
+9. **(Optional) SUSFS** — in MiuiSystem: Modules → Install →
+   `susfs_guard_lkm-module-v2.4.0-r7-arm64.zip` → reboot.
+
+### Standing rules
+- NO OTA, ever — stay on Android 15.
+- NEVER flash Global-217 package files on this device — Taiwan-204 stock only.
+- Charge ≥ 30%; never pull the cable mid-flash (wait 30s).
+- Safe rollback: `fastboot flash init_boot init_boot.img` (stock) — kernel never touched.
