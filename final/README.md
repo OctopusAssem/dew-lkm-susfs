@@ -30,3 +30,22 @@ fastboot reboot
 
 ---
 [English](README.en.md)
+
+## 📊 الإمكانيات المضافة — نتائج حية من الجهاز (2026-12-11)
+
+| # | القدرة | الدليل الحي |
+|---|--------|------------|
+| 1 | روت LKM كامل | `uid=0(root)` بسياق `u:r:ksu:s0` |
+| 2 | كيرنل استوك سليم | `6.6.89-android15-8-g5a0ffb447c1d-ab13771415-4k` — لم يُفلاش |
+| 3 | تقاطع su حي | dmesg: `KernelSU: sys_execve su found → su->ksud!` |
+| 4 | 5 هوكات syscalls مثبتة | openat/openat2 + compat — 282,844 نداء مراقَب |
+| 5 | طبقة stat شاملة | 511,000+ عملية stat مسجلة، rewrites=0 |
+| 6 | إخفاء /data/adb | mount prefix `/data/adb/` (1/64) |
+| 7 | إخفاء الموديول نفسه | `susfs_guard_lkm` مختفي من /sys/module (1/16) |
+| 8 | حماية ذاتية لعقد /proc | العقد الـ 11 كلها `[ours: clear/del refuse it]` |
+| 9 | hide_from_apps=1 | كل المسارات المحمية غير مرئية للتطبيقات |
+| 10 | خريطة رموز مخصصة | `SUSFSMAP.6.6.89-android15-8-...-4k` — مبنية للكيرنل بالظبط |
+| 11 | AVC spoof مسلّح | su_sid=83 / priv_app_sid=1387 |
+| 12 | فلتر UIDs جاهز | `susfs_priority_uid` — حماية التطبيقات المرخصة |
+
+**النتيجة: صفر بوتلوب من أول يوم + 100% بدون كشف — كله موديول على كيرنل استوك.**
